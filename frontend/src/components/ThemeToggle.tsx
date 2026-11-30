@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import type { MouseEvent } from 'react'
 
 type Theme = 'light' | 'dark'
 
@@ -17,34 +16,8 @@ export default function ThemeToggle() {
     localStorage.setItem('caldwellfix-theme', theme)
   }, [theme])
 
-  function changeTheme(event: MouseEvent<HTMLButtonElement>) {
+  function changeTheme() {
     const next: Theme = theme === 'light' ? 'dark' : 'light'
-    const reducedMotion = document.documentElement.dataset.reducedMotion === 'true' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const rect = event.currentTarget.getBoundingClientRect()
-    document.documentElement.style.setProperty('--theme-transition-x', `${rect.left + rect.width / 2}px`)
-    document.documentElement.style.setProperty('--theme-transition-y', `${rect.top + rect.height / 2}px`)
-
-    if (!reducedMotion) {
-      const traveler = document.createElement('span')
-      traveler.className = `theme-celestial ${next === 'dark' ? 'moon' : 'sun'}`
-      traveler.textContent = next === 'dark' ? '☾' : '☀'
-      traveler.setAttribute('aria-hidden', 'true')
-      document.body.appendChild(traveler)
-      window.setTimeout(() => traveler.remove(), 1450)
-    }
-
-    const documentWithTransition = document as Document & {
-      startViewTransition?: (callback: () => void) => unknown
-    }
-    if (!reducedMotion && documentWithTransition.startViewTransition) {
-      documentWithTransition.startViewTransition(() => {
-        document.documentElement.dataset.theme = next
-        localStorage.setItem('caldwellfix-theme', next)
-        setTheme(next)
-      })
-      return
-    }
     setTheme(next)
   }
 

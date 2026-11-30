@@ -26,8 +26,9 @@ GitHub repository unless Samuel approves it first.
   contrast, and a persistent bottom-left sun/moon control on every public and
   signed-in screen. It is fixed to the viewport, so it remains visible while
   scrolling and stays clear of the cover page's bottom-right Quit control.
-- Animated theme change: circular reveal where supported and a sun/moon sweep;
-  reduced-motion preferences disable the effect.
+- Theme-switch animation simplified: the full-screen sun/moon sweep and
+  circular reveal were removed. Switching themes now uses normal browser
+  rendering while preserving the saved light/dark preference and toggle.
 - Student dashboard presentation improvements.
 - Improved the My Tickets **Report an issue** call-to-action contrast with a
   darker Caldwell-maroon button and solid white text.

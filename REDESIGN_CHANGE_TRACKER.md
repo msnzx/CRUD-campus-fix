@@ -10,6 +10,9 @@ GitHub repository unless Samuel approves it first.
   and responsive layouts.
 - Redesigned public cover page with Caldwell branding, log in, sign up, contact,
   accessibility settings, and quit controls.
+- Cover-panel scale refinement: reduced the cover card to approximately
+  three-quarters of its original desktop footprint, with proportionally smaller
+  logo, typography, actions, and padding so more campus imagery remains visible.
 - Reversible campus-photo cover slideshow: five supplied campus images crossfade
   automatically every seven seconds with non-interactive progress indicators.
   A consistent charcoal/maroon overlay and translucent content panel prevent

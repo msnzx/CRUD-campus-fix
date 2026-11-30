@@ -81,7 +81,7 @@ export default function CoverPage() {
       <div className="cover-card">
         <p className="cover-kicker">Caldwell University · Campus care made simple</p>
         <div className="cover-logo" aria-label="CaldwellFix">
-          <BrandMark size={116} />
+          <BrandMark size={100} />
         </div>
         <h1>CaldwellFix</h1>
         <p className="cover-slogan">Fixing Our Campus, One Report at a Time.</p>

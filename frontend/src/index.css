@@ -939,6 +939,16 @@ button:active:not(:disabled), .primary:active, .secondary:active { transform: tr
 .cover-utilities a, .cover-utilities button, .cover-quit { border: 1px solid rgba(200, 16, 46, 0.18); background: rgba(255, 255, 255, 0.82); color: #8f0a25; backdrop-filter: blur(10px); box-shadow: 0 4px 14px rgba(56, 20, 29, 0.06); }
 .cover-utilities a:hover, .cover-utilities button:hover, .cover-quit:hover { background: #c8102e; color: #fff; filter: none; }
 .cover-quit { bottom: 1.3rem; right: 1.35rem; }
+.cover-contact-options { position: absolute; top: calc(100% + .65rem); right: 0; width: min(20rem, calc(100vw - 2rem)); padding: 1rem; border: 1px solid rgba(200, 16, 46, .18); border-radius: .9rem; background: rgba(255, 255, 255, .95); color: var(--text); box-shadow: 0 16px 36px rgba(42, 18, 26, .18); backdrop-filter: blur(14px); text-align: left; }
+.cover-contact-options strong { display: block; color: var(--ink); font-size: .93rem; }
+.cover-contact-options p { margin: .3rem 0 .85rem; color: var(--text-dim); font-size: .78rem; line-height: 1.4; }
+.cover-contact-options > div { display: grid; gap: .5rem; }
+.cover-contact-options a { display: grid; gap: .12rem; padding: .65rem .7rem; border: 1px solid rgba(200, 16, 46, .18); border-radius: .65rem; background: rgba(255, 255, 255, .92); color: #8f0a25; font-size: .82rem; text-decoration: none; }
+.cover-contact-options a span { color: var(--text-dim); font-size: .72rem; font-weight: 600; }
+.cover-contact-options a:hover { color: #fff; background: #c8102e; }
+.cover-contact-options a:hover span { color: rgba(255,255,255,.86); }
+.cover-contact-cancel { width: 100%; margin-top: .65rem; padding: .48rem .7rem; border: 0 !important; background: transparent !important; color: var(--text-dim) !important; box-shadow: none !important; font-size: .78rem !important; }
+.cover-contact-cancel:hover { color: #8f0a25 !important; transform: none !important; }
 .cover-accessibility { border: 1px solid rgba(200, 16, 46, 0.10); box-shadow: 0 10px 28px rgba(55, 23, 31, 0.06); background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(12px); }
 
 /* ---------- reversible cover-page campus slideshow ---------- */
@@ -956,6 +966,10 @@ button:active:not(:disabled), .primary:active, .secondary:active { transform: tr
 .cover-slide-indicators span.active { width: 1.35rem; border-radius: 1rem; background: #c8102e; }
 :root[data-theme='dark'] .cover-page .cover-card { border-color: rgba(255,255,255,.18); background: rgba(25, 17, 21, .84); }
 :root[data-theme='dark'] .cover-page .cover-photo-overlay { background: linear-gradient(122deg, rgba(4, 4, 7, .79), rgba(28, 12, 18, .68) 48%, rgba(4, 5, 9, .79)); }
+:root[data-theme='dark'] .cover-contact-options { border-color: rgba(255,255,255,.17); background: rgba(29, 21, 25, .96); }
+:root[data-theme='dark'] .cover-contact-options strong { color: #fff8f9; }
+:root[data-theme='dark'] .cover-contact-options a { border-color: rgba(255,255,255,.15); background: rgba(255,255,255,.08); color: #fff8f9; }
+:root[data-theme='dark'] .cover-contact-options a span { color: #d5c7cc; }
 :root[data-high-contrast='true'] .cover-slideshow, :root[data-high-contrast='true'] .cover-photo-overlay { display: none; }
 :root[data-high-contrast='true'] .cover-page .cover-card { background: #fff; border-color: #000; }
 :root[data-reduced-motion='true'] .cover-slide { transition: none; }

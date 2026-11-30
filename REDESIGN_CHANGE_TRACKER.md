@@ -10,6 +10,9 @@ GitHub repository unless Samuel approves it first.
   and responsive layouts.
 - Redesigned public cover page with Caldwell branding, log in, sign up, contact,
   accessibility settings, and quit controls.
+- Contact-method chooser: selecting **Contact us** now opens a small choice
+  panel before opening any external app. Users can choose a phone call or an
+  email, or cancel without leaving CaldwellFix.
 - Cover-page branding correction: the title under the Caldwell logo reads
   **CampusFix**.
 - Cover-panel scale refinement: reduced the cover card to approximately

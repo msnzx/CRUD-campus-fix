@@ -27,12 +27,12 @@ export default function ThemeToggle() {
       type="button"
       className="theme-toggle"
       onClick={changeTheme}
+      role="switch"
+      aria-checked={isDark}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
-      <span className="theme-toggle-track" aria-hidden="true">
-        <span className="theme-toggle-icon">{isDark ? '☾' : '☀'}</span>
-      </span>
+      <span className="theme-toggle-rail" aria-hidden="true"><span /></span>
       <span className="theme-toggle-label">{isDark ? 'Dark' : 'Light'}</span>
     </button>
   )

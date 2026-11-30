@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BrandMark } from '../components/ui'
+import { CAMPUS_SAFETY_PHONE } from '../lib/emergency'
 
 const COVER_SLIDES = [
   { src: '/cover-slides/student-center.png', alt: 'Caldwell University Student Center in spring' },
@@ -12,6 +13,7 @@ const COVER_SLIDES = [
 
 export default function CoverPage() {
   const [accessibilityOpen, setAccessibilityOpen] = useState(false)
+  const [contactOpen, setContactOpen] = useState(false)
   const [largeText, setLargeText] = useState(() => localStorage.getItem('caldwellfix-large-text') === 'true')
   const [highContrast, setHighContrast] = useState(() => localStorage.getItem('caldwellfix-high-contrast') === 'true')
   const [reducedMotion, setReducedMotion] = useState(() => localStorage.getItem('caldwellfix-reduced-motion') === 'true')
@@ -73,17 +75,36 @@ export default function CoverPage() {
       <div className="cover-ambient cover-ambient-two" aria-hidden="true" />
       <div className="cover-grid" aria-hidden="true" />
       <div className="cover-utilities">
-        <a href="mailto:campusfix@caldwell.edu">Contact us</a>
+        <button
+          type="button"
+          className="link"
+          onClick={() => setContactOpen(!contactOpen)}
+          aria-expanded={contactOpen}
+          aria-controls="cover-contact-options"
+        >
+          Contact us
+        </button>
         <button type="button" className="link" onClick={() => setAccessibilityOpen(!accessibilityOpen)} aria-expanded={accessibilityOpen}>
           Accessibility
         </button>
+        {contactOpen && (
+          <section id="cover-contact-options" className="cover-contact-options" aria-label="Choose a contact method">
+            <strong>How would you like to contact us?</strong>
+            <p>Choose a method to open your phone or email app.</p>
+            <div>
+              <a href={`tel:${CAMPUS_SAFETY_PHONE.replace(/\D/g, '')}`}>Call by phone <span>{CAMPUS_SAFETY_PHONE}</span></a>
+              <a href="mailto:campusfix@caldwell.edu">Send an email <span>campusfix@caldwell.edu</span></a>
+            </div>
+            <button type="button" className="cover-contact-cancel" onClick={() => setContactOpen(false)}>Cancel</button>
+          </section>
+        )}
       </div>
       <div className="cover-card">
         <p className="cover-kicker">Caldwell University · Campus care made simple</p>
         <div className="cover-logo" aria-label="CaldwellFix">
-          <BrandMark size={116} />
+          <BrandMark size={100} />
         </div>
-        <h1>CaldwellFix</h1>
+        <h1>CampusFix</h1>
         <p className="cover-slogan">Fixing Our Campus, One Report at a Time.</p>
         <p className="cover-intro">A clearer, faster way to report campus issues and follow every step toward a solution.</p>
 

@@ -10,6 +10,8 @@ GitHub repository unless Samuel approves it first.
   and responsive layouts.
 - Redesigned public cover page with Caldwell branding, log in, sign up, contact,
   accessibility settings, and quit controls.
+- Cover-page branding correction: the title under the Caldwell logo reads
+  **CampusFix**.
 - Cover-panel scale refinement: reduced the cover card to approximately
   three-quarters of its original desktop footprint, with proportionally smaller
   logo, typography, actions, and padding so more campus imagery remains visible.
@@ -32,6 +34,9 @@ GitHub repository unless Samuel approves it first.
 - Theme-switch animation simplified: the full-screen sun/moon sweep and
   circular reveal were removed. Switching themes now uses normal browser
   rendering while preserving the saved light/dark preference and toggle.
+- Standard theme-switch control: a compact accessible slider replaces the
+  circular icon button. Its thumb sits left for Light Mode and right for Dark
+  Mode, while retaining the same remembered theme behavior.
 - Student dashboard presentation improvements.
 - Improved the My Tickets **Report an issue** call-to-action contrast with a
   darker Caldwell-maroon button and solid white text.

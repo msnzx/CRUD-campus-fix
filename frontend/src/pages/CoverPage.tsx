@@ -83,7 +83,7 @@ export default function CoverPage() {
         <div className="cover-logo" aria-label="CaldwellFix">
           <BrandMark size={100} />
         </div>
-        <h1>CaldwellFix</h1>
+        <h1>CampusFix</h1>
         <p className="cover-slogan">Fixing Our Campus, One Report at a Time.</p>
         <p className="cover-intro">A clearer, faster way to report campus issues and follow every step toward a solution.</p>
 

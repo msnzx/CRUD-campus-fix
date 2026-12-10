@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { supabase, ATTACHMENT_BUCKET } from '../lib/supabase'
 import { useAuth } from '../auth/AuthProvider'
 import {
@@ -14,6 +14,7 @@ import { daysSince, formatDateTime, formatRelative, humanize } from '../lib/form
 import {
   ACCEPTED_IMAGE_TYPES,
   ALLOWED_TRANSITIONS,
+  OPEN_STATUSES,
   REOPEN_WINDOW_DAYS,
   STATUS,
   WITHDRAWABLE,
@@ -23,6 +24,7 @@ import { uploadAttachment, validateImage } from '../lib/attachments'
 import { startPendingTicketPolling } from '../lib/ticketPolling'
 import { TicketAiDetails } from '../components/TicketAiDetails'
 import { TicketChat } from '../components/TicketChat'
+import { findPossibleDuplicates, locationKey } from '../lib/duplicates'
 
 interface CommentRow extends Tables<'comments'> {
   users: { first_name: string; last_name: string } | null
@@ -447,6 +449,8 @@ export default function TicketDetailPage() {
         </div>
       )}
 
+      {isStaff && ticket.location_id != null && <PossibleDuplicateNote ticket={ticket} />}
+
       {attachmentFailed && (
         <div className="alert warn">
           The ticket was created, but the photo could not be uploaded. You can describe it in a
@@ -834,6 +838,102 @@ export default function TicketDetailPage() {
             <button onClick={() => setShowReopen(false)}>Cancel</button>
           </div>
         </Modal>
+      )}
+    </div>
+  )
+}
+
+// Staff-only: is this report a possible duplicate, or the first of several?
+// Same rule and helper as the staff queue (lib/duplicates.ts). Display only.
+// RLS limits both queries to tickets this staff member can already see.
+function PossibleDuplicateNote({ ticket }: { ticket: Tables<'tickets'> }) {
+  const { lookups } = useLookups()
+  const [note, setNote] = useState<{ head?: number; others: number[] } | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    setNote(null)
+    void (async () => {
+      if (ticket.location_id == null) return
+      const { data: loc } = await supabase
+        .from('locations')
+        .select('floor_id, room_number, exact_description')
+        .eq('location_id', ticket.location_id)
+        .maybeSingle()
+      const key = locationKey(loc)
+      if (!loc || loc.floor_id == null || !key) return
+
+      // Every report inserts its own location row: find the rows for the same
+      // place, then their tickets. The key check below is the exact match.
+      const literal = (v: string) => v.replace(/[\\%_]/g, (c) => `\\${c}`)
+      const room = loc.room_number?.trim()
+      const place = supabase
+        .from('locations')
+        .select('location_id, floor_id, room_number, exact_description')
+        .eq('floor_id', loc.floor_id)
+      const { data: locs } = await (room
+        ? place.ilike('room_number', literal(room))
+        : place.ilike('exact_description', literal(loc.exact_description?.trim() ?? ''))
+      ).limit(1000)
+      const ids = (locs ?? []).filter((l) => locationKey(l) === key).map((l) => l.location_id)
+      if (ids.length === 0) return
+
+      const { data: rows } = await supabase
+        .from('tickets')
+        .select('ticket_id, created_at, status_id')
+        .in('location_id', ids)
+        .is('deleted_at', null)
+        .limit(500)
+      if (cancelled || !rows) return
+
+      const duplicateOf = findPossibleDuplicates(
+        rows.map((r) => {
+          const name = statusNameById(lookups, r.status_id)
+          return {
+            ticket_id: r.ticket_id,
+            created_at: r.created_at,
+            key,
+            open: Boolean(name && OPEN_STATUSES.includes(name)),
+          }
+        }),
+      )
+      const head = duplicateOf.get(ticket.ticket_id)
+      const groupHead = head ?? ticket.ticket_id
+      const others = [...duplicateOf]
+        .filter(([id, h]) => h === groupHead && id !== ticket.ticket_id)
+        .map(([id]) => id)
+        .sort((a, b) => a - b)
+      if (head !== undefined || others.length > 0) setNote({ head, others })
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [ticket.ticket_id, ticket.location_id, ticket.status_id, lookups])
+
+  if (!note) return null
+  const shown = note.others.slice(0, 10)
+  const links = shown.map((id, i) => (
+    <span key={id}>
+      {i > 0 && ', '}
+      <Link to={`/tickets/${id}`}>#{id}</Link>
+    </span>
+  ))
+  const more = note.others.length > shown.length ? ` and ${note.others.length - shown.length} more` : ''
+  return (
+    <div className="alert warn" role="status">
+      {note.head !== undefined ? (
+        <>
+          <strong>Possible duplicate of <Link to={`/tickets/${note.head}`}>#{note.head}</Link></strong>{' '}
+          (same place, reported within 2 hours of an open report).
+          {note.others.length > 0 && (
+            <> {note.others.length} other possible duplicate{note.others.length === 1 ? '' : 's'} of the same report.</>
+          )}
+        </>
+      ) : (
+        <>
+          <strong>First of {note.others.length + 1} reports at this place</strong> within 2 hours of each
+          other. Possible duplicates: {links}{more}.
+        </>
       )}
     </div>
   )

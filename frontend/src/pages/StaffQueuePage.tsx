@@ -6,6 +6,7 @@ import { useLookups, nameById, statusNameById } from '../lib/useLookups'
 import { Empty, ErrorNote, Loading, PriorityBadge, StatusBadge } from '../components/ui'
 import { formatRelative } from '../lib/format'
 import { OPEN_STATUSES } from '../lib/domain'
+import { findPossibleDuplicates, locationKey } from '../lib/duplicates'
 import type { Tables } from '../lib/database.types'
 
 type SortKey = 'newest' | 'oldest' | 'priority'
@@ -32,6 +33,10 @@ export default function StaffQueuePage() {
 
   // Building lives two joins away, so resolve ticket -> building once.
   const [ticketBuilding, setTicketBuilding] = useState<Record<number, string>>({})
+  // ticket -> place key (floor + room or facility), for possible-duplicate grouping.
+  const [ticketPlace, setTicketPlace] = useState<Record<number, string>>({})
+  // First reports whose possible duplicates are expanded.
+  const [expanded, setExpanded] = useState<Set<number>>(new Set())
 
   useEffect(() => {
     // RLS scopes this to the caller's departments. A system admin sees all;
@@ -74,21 +79,29 @@ export default function StaffQueuePage() {
 
         const { data: locs } = await supabase
           .from('locations')
-          .select('location_id, floors(buildings(name))')
+          .select('location_id, floor_id, room_number, exact_description, floors(buildings(name))')
           .in('location_id', locationIds)
 
         const byLocation = new Map<number, string>()
+        const placeByLocation = new Map<number, string>()
         for (const l of locs ?? []) {
           const floor = l.floors as unknown as { buildings: { name: string } | null } | null
           if (floor?.buildings?.name) byLocation.set(l.location_id, floor.buildings.name)
+          const place = locationKey(l)
+          if (place) placeByLocation.set(l.location_id, place)
         }
         const map: Record<number, string> = {}
+        const places: Record<number, string> = {}
         for (const t of data) {
           if (t.location_id && byLocation.has(t.location_id)) {
             map[t.ticket_id] = byLocation.get(t.location_id)!
           }
+          if (t.location_id && placeByLocation.has(t.location_id)) {
+            places[t.ticket_id] = placeByLocation.get(t.location_id)!
+          }
         }
         setTicketBuilding(map)
+        setTicketPlace(places)
       })
   }, [])
 
@@ -132,6 +145,45 @@ export default function StaffQueuePage() {
   }, [tickets, lookups, status, department, priority, building, openOnly, sort, ticketBuilding,
       query, assignFilter, assignees, pendingReopen, profile])
 
+  // Computed over every loaded ticket, not only the filtered view, so a report
+  // keeps the same first report whatever filters are set.
+  const duplicateOf = useMemo(() => {
+    if (!tickets) return new Map<number, number>()
+    return findPossibleDuplicates(
+      tickets.map((t) => {
+        const name = statusNameById(lookups, t.status_id)
+        return {
+          ticket_id: t.ticket_id,
+          created_at: t.created_at,
+          key: ticketPlace[t.ticket_id] ?? null,
+          open: Boolean(name && OPEN_STATUSES.includes(name)),
+        }
+      }),
+    )
+  }, [tickets, lookups, ticketPlace])
+
+  // A possible duplicate folds under its first report when that report is in
+  // view too; otherwise it stays a normal row with its label.
+  const { topLevel, folded } = useMemo(() => {
+    const inView = new Set(visible.map((t) => t.ticket_id))
+    const folded = new Map<number, Tables<'tickets'>[]>()
+    const topLevel: Tables<'tickets'>[] = []
+    for (const t of visible) {
+      const head = duplicateOf.get(t.ticket_id)
+      if (head !== undefined && inView.has(head)) folded.set(head, [...(folded.get(head) ?? []), t])
+      else topLevel.push(t)
+    }
+    return { topLevel, folded }
+  }, [visible, duplicateOf])
+
+  const toggleGroup = (head: number) =>
+    setExpanded((prev) => {
+      const next = new Set(prev)
+      if (next.has(head)) next.delete(head)
+      else next.add(head)
+      return next
+    })
+
   if (error) return <div className="content"><ErrorNote error={error} /></div>
   if (!tickets || !ready) return <Loading />
 
@@ -140,11 +192,48 @@ export default function StaffQueuePage() {
   // location yet, which looked like the filter was broken.
   const buildingNames = lookups.buildings.map((b) => b.name)
 
+  const renderRow = (t: Tables<'tickets'>, duplicateCount: number) => {
+    const head = duplicateOf.get(t.ticket_id)
+    return (
+      <Link key={t.ticket_id} to={`/tickets/${t.ticket_id}`} className="ticket-row redesigned-ticket-row">
+        <div className="title">
+          {t.is_emergency && <span className="badge danger">Emergency</span>} #{t.ticket_id} · {t.title}
+        </div>
+        <div className="small muted">{t.description ?? t.original_text}</div>
+        <div className="ticket-meta">
+          <StatusBadge status={statusNameById(lookups, t.status_id)} />
+          <PriorityBadge priority={nameById(lookups.priorities, 'priority_id', t.priority_id)} />
+          <span className="badge">
+            {nameById(lookups.departments, 'department_id', t.department_id) ?? 'Unrouted'}
+          </span>
+          {ticketBuilding[t.ticket_id] && <span className="badge">{ticketBuilding[t.ticket_id]}</span>}
+          {head !== undefined && <span className="badge warn">Possible duplicate of #{head}</span>}
+          {duplicateCount > 0 && (
+            <span className="badge warn">
+              {duplicateCount + 1} reports of this problem
+            </span>
+          )}
+          {pendingReopen.has(t.ticket_id) && <span className="badge warn">Reopen requested</span>}
+          <span className="small muted">
+            {assignees[t.ticket_id] ? assignees[t.ticket_id].name : 'Unassigned'} ·
+          </span>
+          <span className="small muted">{formatRelative(t.created_at)}</span>
+        </div>
+      </Link>
+    )
+  }
+
   return (
     <div className="content operations-page">
       <section className="operations-hero">
         <div><p className="eyebrow">Team workspace</p><h1>Department queue</h1><p>Focus on what needs attention and keep every report moving.</p></div>
-        <div className="queue-count"><strong>{visible.length}</strong><span>items in view</span></div>
+        <div className="queue-count">
+          <strong>{topLevel.length}</strong>
+          <span>
+            items in view
+            {visible.length > topLevel.length && ` · ${visible.length - topLevel.length} possible duplicates grouped`}
+          </span>
+        </div>
       </section>
 
       {pendingReopen.size > 0 && assignFilter !== 'reopen' && (
@@ -241,27 +330,30 @@ export default function StaffQueuePage() {
       {visible.length === 0 ? (
         <Empty title="Nothing matches these filters" hint="Try widening the status or department filter." />
       ) : (
-        visible.map((t) => (
-          <Link key={t.ticket_id} to={`/tickets/${t.ticket_id}`} className="ticket-row redesigned-ticket-row">
-            <div className="title">
-              {t.is_emergency && <span className="badge danger">Emergency</span>} #{t.ticket_id} · {t.title}
+        topLevel.map((t) => {
+          const dups = folded.get(t.ticket_id)
+          const open = expanded.has(t.ticket_id)
+          return (
+            <div key={t.ticket_id}>
+              {renderRow(t, dups?.length ?? 0)}
+              {dups && (
+                <button
+                  type="button"
+                  className="sm"
+                  style={{ margin: '0 0 0.75rem 1.5rem' }}
+                  aria-expanded={open}
+                  onClick={() => toggleGroup(t.ticket_id)}
+                >
+                  {open ? 'Hide' : 'Show'} {dups.length} possible duplicate{dups.length === 1 ? '' : 's'} (same
+                  place, within 2 hours)
+                </button>
+              )}
+              {dups && open && (
+                <div style={{ marginLeft: '1.5rem' }}>{dups.map((d) => renderRow(d, 0))}</div>
+              )}
             </div>
-            <div className="small muted">{t.description ?? t.original_text}</div>
-            <div className="ticket-meta">
-              <StatusBadge status={statusNameById(lookups, t.status_id)} />
-              <PriorityBadge priority={nameById(lookups.priorities, 'priority_id', t.priority_id)} />
-              <span className="badge">
-                {nameById(lookups.departments, 'department_id', t.department_id) ?? 'Unrouted'}
-              </span>
-              {ticketBuilding[t.ticket_id] && <span className="badge">{ticketBuilding[t.ticket_id]}</span>}
-              {pendingReopen.has(t.ticket_id) && <span className="badge warn">Reopen requested</span>}
-              <span className="small muted">
-                {assignees[t.ticket_id] ? assignees[t.ticket_id].name : 'Unassigned'} ·
-              </span>
-              <span className="small muted">{formatRelative(t.created_at)}</span>
-            </div>
-          </Link>
-        ))
+          )
+        })
       )}
     </div>
   )

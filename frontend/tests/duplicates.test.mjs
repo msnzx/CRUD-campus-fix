@@ -49,3 +49,13 @@ test('the 2-hour window counts from the latest open report at that place', () =>
 test('same-second reports are ordered by ticket id', () => {
   assert.deepEqual(groups([t(9, 0), t(8, 0)]), [[9, 8]])
 })
+
+test('group priority is the highest level in the group, ignoring unset ones', () => {
+  // ids: 1 LOW (level 1), 2 MEDIUM (2), 3 HIGH (3), 4 URGENT (4)
+  const levels = new Map([[1, 1], [2, 2], [3, 3], [4, 4]])
+  assert.equal(lib.highestPriorityId([2, 3, 2, null], levels), 3)
+  assert.equal(lib.highestPriorityId([null, 1], levels), 1)
+  assert.equal(lib.highestPriorityId([4, 3], levels), 4)
+  assert.equal(lib.highestPriorityId([null, null], levels), null)
+  assert.equal(lib.highestPriorityId([99, 2], levels), 2)
+})

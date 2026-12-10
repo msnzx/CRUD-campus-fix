@@ -4,9 +4,9 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthProvider'
 import { useLookups, nameById, statusNameById } from '../lib/useLookups'
 import { Empty, ErrorNote, Loading, PriorityBadge, StatusBadge } from '../components/ui'
-import { formatRelative } from '../lib/format'
+import { formatRelative, humanize } from '../lib/format'
 import { OPEN_STATUSES } from '../lib/domain'
-import { findPossibleDuplicates, locationKey } from '../lib/duplicates'
+import { findPossibleDuplicates, highestPriorityId, locationKey } from '../lib/duplicates'
 import { isRoutingDelayed } from '../lib/statusWording'
 import type { Tables } from '../lib/database.types'
 
@@ -195,8 +195,18 @@ export default function StaffQueuePage() {
   // location yet, which looked like the filter was broken.
   const buildingNames = lookups.buildings.map((b) => b.name)
 
-  const renderRow = (t: Tables<'tickets'>, duplicateCount: number) => {
+  const priorityLevels = new Map(lookups.priorities.map((p) => [p.priority_id, p.level]))
+
+  // `group` is the possible duplicates folded under this row (empty if none).
+  const renderRow = (t: Tables<'tickets'>, group: Tables<'tickets'>[]) => {
     const head = duplicateOf.get(t.ticket_id)
+    const duplicateCount = group.length
+    // Reports of one problem can get different priorities from the AI; the
+    // first report shows the most urgent one in its group. Display only.
+    const groupPriority =
+      duplicateCount > 0
+        ? highestPriorityId([t, ...group].map((x) => x.priority_id), priorityLevels)
+        : null
     return (
       <Link key={t.ticket_id} to={`/tickets/${t.ticket_id}`} className="ticket-row redesigned-ticket-row">
         <div className="title">
@@ -218,6 +228,11 @@ export default function StaffQueuePage() {
           {duplicateCount > 0 && (
             <span className="badge warn">
               {duplicateCount + 1} reports of this problem
+            </span>
+          )}
+          {groupPriority != null && (
+            <span className="badge warn">
+              Group priority: {humanize(nameById(lookups.priorities, 'priority_id', groupPriority))}
             </span>
           )}
           {pendingReopen.has(t.ticket_id) && <span className="badge warn">Reopen requested</span>}
@@ -342,7 +357,7 @@ export default function StaffQueuePage() {
           const open = expanded.has(t.ticket_id)
           return (
             <div key={t.ticket_id}>
-              {renderRow(t, dups?.length ?? 0)}
+              {renderRow(t, dups ?? [])}
               {dups && (
                 <button
                   type="button"
@@ -356,7 +371,7 @@ export default function StaffQueuePage() {
                 </button>
               )}
               {dups && open && (
-                <div style={{ marginLeft: '1.5rem' }}>{dups.map((d) => renderRow(d, 0))}</div>
+                <div style={{ marginLeft: '1.5rem' }}>{dups.map((d) => renderRow(d, []))}</div>
               )}
             </div>
           )

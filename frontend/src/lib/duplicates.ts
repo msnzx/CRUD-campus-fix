@@ -63,3 +63,18 @@ export function findPossibleDuplicates(
   }
   return result
 }
+
+// The highest priority among a group's tickets, by the lookup table's level
+// (higher level = more urgent). Display only: each ticket keeps its own
+// priority in the database. Returns null when no ticket has a priority.
+export function highestPriorityId(
+  priorityIds: (number | null)[],
+  levelOf: Map<number, number>,
+): number | null {
+  let best: number | null = null
+  for (const id of priorityIds) {
+    if (id == null || !levelOf.has(id)) continue
+    if (best === null || (levelOf.get(id) as number) > (levelOf.get(best) as number)) best = id
+  }
+  return best
+}

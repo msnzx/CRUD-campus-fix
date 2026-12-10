@@ -6,6 +6,7 @@ import { useLookups, nameById, statusNameById } from '../lib/useLookups'
 import { Empty, ErrorNote, Loading, PriorityBadge, StatusBadge } from '../components/ui'
 import { formatRelative } from '../lib/format'
 import { OPEN_STATUSES } from '../lib/domain'
+import { isRoutingDelayed } from '../lib/statusWording'
 import type { Tables } from '../lib/database.types'
 
 type SortKey = 'newest' | 'oldest' | 'priority'
@@ -28,6 +29,7 @@ export default function StaffQueuePage() {
 
   // ticket_id -> assignee name / id, and tickets with a pending reopen.
   const [assignees, setAssignees] = useState<Record<number, { id: string; name: string }>>({})
+  const [assigneesLoaded, setAssigneesLoaded] = useState(false)
   const [pendingReopen, setPendingReopen] = useState<Set<number>>(new Set())
 
   // Building lives two joins away, so resolve ticket -> building once.
@@ -62,6 +64,7 @@ export default function StaffQueuePage() {
               if (u) map[r.ticket_id] = { id: u.user_id, name: `${u.first_name} ${u.last_name}` }
             }
             setAssignees(map)
+            setAssigneesLoaded(true)
           })
         void supabase
           .from('ticket_reopen_requests')
@@ -248,12 +251,16 @@ export default function StaffQueuePage() {
             </div>
             <div className="small muted">{t.description ?? t.original_text}</div>
             <div className="ticket-meta">
-              <StatusBadge status={statusNameById(lookups, t.status_id)} />
+              <StatusBadge
+                status={statusNameById(lookups, t.status_id)}
+                assigned={assigneesLoaded ? Boolean(assignees[t.ticket_id]) : undefined}
+              />
               <PriorityBadge priority={nameById(lookups.priorities, 'priority_id', t.priority_id)} />
               <span className="badge">
                 {nameById(lookups.departments, 'department_id', t.department_id) ?? 'Unrouted'}
               </span>
               {ticketBuilding[t.ticket_id] && <span className="badge">{ticketBuilding[t.ticket_id]}</span>}
+              {isRoutingDelayed(t, Date.now()) && <span className="badge warn">Routing delayed</span>}
               {pendingReopen.has(t.ticket_id) && <span className="badge warn">Reopen requested</span>}
               <span className="small muted">
                 {assignees[t.ticket_id] ? assignees[t.ticket_id].name : 'Unassigned'} ·

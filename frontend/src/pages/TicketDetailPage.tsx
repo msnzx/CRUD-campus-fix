@@ -23,6 +23,7 @@ import { uploadAttachment, validateImage } from '../lib/attachments'
 import { startPendingTicketPolling } from '../lib/ticketPolling'
 import { TicketAiDetails } from '../components/TicketAiDetails'
 import { TicketChat } from '../components/TicketChat'
+import { isRoutingDelayed } from '../lib/statusWording'
 
 interface CommentRow extends Tables<'comments'> {
   users: { first_name: string; last_name: string } | null
@@ -58,9 +59,13 @@ export default function TicketDetailPage() {
   const [reopenReq, setReopenReq] = useState<Tables<'ticket_reopen_requests'> | null>(null)
   const [assignee, setAssignee] = useState<Person | null>(null)
   const [assigneeId, setAssigneeId] = useState<string | null>(null)
+  const [assignmentLoaded, setAssignmentLoaded] = useState(false)
   const [deptStaff, setDeptStaff] = useState<Person[]>([])
 
   const [pollingExpired, setPollingExpired] = useState(false)
+  // Re-render while routing is pending so the delayed message appears on time;
+  // the polling only re-renders when the ticket itself changes.
+  const [now, setNow] = useState(() => Date.now())
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -132,6 +137,7 @@ export default function TicketDetailPage() {
     // A requester cannot read staff profiles (RLS), so `users` can be null even
     // when someone is assigned. The assignment row itself is readable.
     setAssigneeId(asg.data?.assigned_to ?? null)
+    setAssignmentLoaded(!asg.error)
     setAssignee((asg.data?.users as unknown as Person | null) ?? null)
 
     // Attachments live in a private bucket. Mint a short-lived signed URL
@@ -161,6 +167,12 @@ export default function TicketDetailPage() {
       .eq('ticket_id', ticketId).abortSignal(signal).maybeSingle()
     return readError ? undefined : data
   }, [ticketId])
+
+  useEffect(() => {
+    if (ticket?.ai_routing_status !== 'PENDING') return
+    const timer = setInterval(() => setNow(Date.now()), 15_000)
+    return () => clearInterval(timer)
+  }, [ticket?.ai_routing_status])
 
   useEffect(() => {
     if (ticket?.ai_routing_status !== 'PENDING') return
@@ -418,7 +430,7 @@ export default function TicketDetailPage() {
             {ticket.is_emergency && <span className="badge danger">Emergency</span>} {ticket.title}
           </h1>
           <div className="ticket-meta">
-            <StatusBadge status={statusName} />
+            <StatusBadge status={statusName} assigned={assignmentLoaded ? assigneeId != null : undefined} />
             <PriorityBadge priority={nameById(lookups.priorities, 'priority_id', ticket.priority_id)} />
             <span className="badge">
               {nameById(lookups.issueTypes, 'issue_type_id', ticket.issue_type_id) ?? 'Uncategorised'}
@@ -455,10 +467,20 @@ export default function TicketDetailPage() {
       )}
 
       {ticket.ai_routing_status === 'PENDING' && (
-        <div className="alert" role="status">
-          {pollingExpired
-            ? 'Your ticket is saved. Automatic refresh paused after six minutes; reload the page to check the latest routing.'
-            : 'Your ticket is saved. Classification is in progress; this page will update automatically.'}
+        <div className={`alert${isRoutingDelayed(ticket, now) ? ' warn' : ''}`} role="status">
+          {isRoutingDelayed(ticket, now) ? (
+            <>
+              <strong>Routing is delayed.</strong>{' '}
+              {isStaff
+                ? `This report has waited ${formatRelative(ticket.created_at).replace(/ ago$/, '')} for automatic routing. Many reports may be in line, or the routing service may be offline. You can route it by hand from Actions below.`
+                : 'Many reports may be in line, or automatic routing may be offline. Your report is saved and nothing is lost; it will be routed as soon as routing catches up.'}
+            </>
+          ) : isStaff ? (
+            'Waiting for automatic routing. This usually takes under a minute.'
+          ) : (
+            'Your ticket is saved. Classification is in progress; this page will update automatically.'
+          )}
+          {pollingExpired && ' Automatic refresh paused after six minutes; reload the page to check the latest routing.'}
         </div>
       )}
 

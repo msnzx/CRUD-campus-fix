@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { STATUS } from '../lib/domain'
 import { humanize } from '../lib/format'
+import { statusLabel } from '../lib/statusWording'
 
 // The CU cougar mark. The artwork has a white background, so it always sits
 // on a white disc, including in dark mode.
@@ -80,9 +81,15 @@ const STATUS_TONE: Record<string, string> = {
   [STATUS.REOPENED]: 'warn',
 }
 
-export function StatusBadge({ status }: { status: string | null }) {
+// `assigned` is optional: pass it only where the assignment is known, so an
+// ASSIGNED ticket with nobody on it reads as routed rather than assigned.
+export function StatusBadge({ status, assigned }: { status: string | null; assigned?: boolean }) {
   if (!status) return <span className="badge">Unknown</span>
-  return <span className={`badge ${STATUS_TONE[status] ?? ''}`}>{humanize(status)}</span>
+  return (
+    <span className={`badge ${STATUS_TONE[status] ?? ''}`}>
+      {statusLabel(status, assigned) ?? humanize(status)}
+    </span>
+  )
 }
 
 const PRIORITY_TONE: Record<string, string> = {

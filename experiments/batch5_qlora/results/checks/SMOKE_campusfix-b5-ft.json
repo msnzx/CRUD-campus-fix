@@ -1,0 +1,34 @@
+{
+ "model": "campusfix-b5-ft",
+ "window": "21:08 ET",
+ "tickets": [
+  {
+   "ticket_id": "G-206",
+   "seconds": 6.09,
+   "raw": "{\"issue_type\":\"Account / Login\",\"priority\":\"HIGH\"}",
+   "parsed": true,
+   "priority_allowed": true,
+   "gold_priority": "HIGH",
+   "pred_priority": "HIGH"
+  },
+  {
+   "ticket_id": "G-062",
+   "seconds": 0.28,
+   "raw": "{\"issue_type\":\"ID Card\",\"priority\":\"LOW\"}",
+   "parsed": true,
+   "priority_allowed": true,
+   "gold_priority": "LOW",
+   "pred_priority": "LOW"
+  },
+  {
+   "ticket_id": "G-123",
+   "seconds": 0.29,
+   "raw": "{\"issue_type\":\"Elevator\",\"priority\":\"HIGH\"}",
+   "parsed": true,
+   "priority_allowed": true,
+   "gold_priority": "HIGH",
+   "pred_priority": "HIGH"
+  }
+ ],
+ "pass": true
+}

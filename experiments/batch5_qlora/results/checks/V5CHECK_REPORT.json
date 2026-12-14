@@ -1,0 +1,12 @@
+{
+ "check": "v5 GPU check, addendum A20",
+ "steps_done": 2,
+ "train_seconds": 56.8,
+ "val_generated": 45,
+ "val_expected": 45,
+ "generation_seconds": 112.7,
+ "compute_dtype": "torch.float16",
+ "gpu_count_visible": 1,
+ "peak_gpu_mem_gb": 8.73,
+ "pass": true
+}

@@ -1,0 +1,2 @@
+# Store Batch 5 copies byte-exact so a checkout reproduces the recorded hashes.
+* -text

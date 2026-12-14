@@ -1,7 +1,8 @@
 # Local presentation workflow
 
-Use the current `akoK3/CRUD-campus-fix` checkout, not an older experimental copy.
-On this machine the final checkout is `C:\Users\kakij\Downloads\CRUD-campus-fix-final`.
+Use an up-to-date checkout of the `deploy` branch of `msnzx/CRUD-campus-fix`, which
+is the branch the live site is built from. Run the commands below from the
+repository root unless a step says otherwise.
 The pre-RAG model/policy and frozen evaluation remain at the documented baseline.
 
 ## One-time checks before presenting
@@ -16,25 +17,34 @@ The pre-RAG model/policy and frozen evaluation remain at the documented baseline
   `.\.venv\Scripts\python.exe -m pip install -r requirements.txt -c requirements.lock.txt`.
 - Keep the private Supabase server configuration in `backend/.env`. Do not copy
   it into the frontend or Git. The backend needs its service-role key locally.
-- Ollama must have `deepseek-r1:8b` installed (`ollama pull deepseek-r1:8b`
+- Ollama must have `qwen3:8b` installed (`ollama pull qwen3:8b`
   once if necessary) and serve only on loopback port 11434.
 
 `backend/.env` must include:
 
 ```dotenv
 OLLAMA_URL=http://localhost:11434/api/chat
-OLLAMA_MODEL=deepseek-r1:8b
+OLLAMA_MODEL=qwen3:8b
 OLLAMA_TIMEOUT_SECONDS=180
 AI_CLASSIFICATION_ENABLED=true
 ```
 
-The backend requires no public URL, tunnel, CORS allowlist, or frontend API
+The backend requires no public URL, CORS allowlist, or frontend API
 environment variable. The browser writes each ticket to Supabase; the local
 worker polls Supabase and routes tickets itself. See
-[the local AI worker guide](LOCAL_AI_WORKER.md) to start the backend at Windows
-sign-in.
+[the local AI worker guide](LOCAL_AI_WORKER.md) for details. Nothing starts at
+Windows sign-in, so start the worker by hand before each demo.
 
 ## Start the demo
+
+The quickest way is the start script, which launches Ollama and the worker:
+
+```powershell
+.\scripts\start-ai-worker.ps1
+```
+
+Stop both afterwards with `.\scripts\stop-ai-worker.ps1`. To start each part by
+hand instead, follow the steps below.
 
 Ollama's Windows app may already be serving. If not, start it:
 

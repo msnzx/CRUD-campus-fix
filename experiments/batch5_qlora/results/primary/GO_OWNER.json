@@ -1,0 +1,7 @@
+{
+ "freeze": "batch5-v1",
+ "owner_statement": "go: score Batch 5",
+ "owner": "Akaki Jvarsheishvili",
+ "given_at_et": "2026-11-22 21:10",
+ "scope": "primary scoring of B0 and FT on the 120 Experiment 3 cases, C0 payload with think:false (\" /no_think\" kept, A20 section 3); secondary no-suffix comparison NOT included"
+}

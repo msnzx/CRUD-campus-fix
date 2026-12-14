@@ -50,3 +50,15 @@ backend/archive/
 # Fresh evaluation runs are not part of the frozen benchmark
 evaluation/evaluation_results_holdout/
 evaluation/runs/
+
+# Load test results (ticket ids, accounts, logs) never go into git
+eval/load/results/
+
+# Vision evaluation: photos (some show people) and model results never go into git
+eval/vision/photos/
+eval/vision/results/
+eval/vision/results_timing/
+eval/vision/photos_phone/
+eval/vision/results_phone/
+eval/vision/results_failed/
+eval/vision/results_deepseek/

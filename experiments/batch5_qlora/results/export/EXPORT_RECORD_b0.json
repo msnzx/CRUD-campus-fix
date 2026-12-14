@@ -1,0 +1,29 @@
+{
+ "freeze": "batch5-v1",
+ "mode": "base",
+ "name": "campusfix-b5-b0",
+ "base_model": "Qwen/Qwen3-8B",
+ "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+ "adapter_sha256": null,
+ "llama_cpp_tag": "b12627",
+ "llama_cpp_commit": "225a5345bbb0e0c70859af5441ba922beb666fcf",
+ "quant": "Q4_K_M",
+ "pipeline": "bf16 load -> (merge) -> save_pretrained -> convert_hf_to_gguf bf16 -> quantize",
+ "gguf": "campusfix-b5-b0-q4_k_m.gguf",
+ "gguf_sha256": "e24507b95a35ef1ed1c4cdbee531b6880aed237bce39a41cd52f8276218066e6",
+ "gguf_bytes": 5027783680,
+ "seconds": 1408.3,
+ "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+ "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+ "versions": {
+  "torch": "2.11.0+cpu",
+  "transformers": "5.24.0",
+  "peft": "0.22.0",
+  "huggingface_hub": "2.4.0",
+  "safetensors": "0.8.0",
+  "gguf": "0.19.0",
+  "numpy": "2.5.5",
+  "sentencepiece": "0.2.2"
+ },
+ "kaggle_image": "gcr.io/kaggle-images/python@sha256:7de5e1496c568335455c8bb1f86f5c36f0591e87e92e9aa9f0eefcd07f227c66"
+}

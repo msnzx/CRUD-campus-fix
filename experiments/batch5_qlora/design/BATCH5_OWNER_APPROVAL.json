@@ -1,0 +1,12 @@
+{
+ "approval_of": "Batch 5 preregistration, freeze batch5-v1",
+ "freeze_manifest_sha256": "8c8f34fc1cb8ad5f095b8125f3ac115a239fba39e2b3e75e9fbcddc3f85f33af",
+ "approved_by": "Akaki Jvarsheishvili (owner)",
+ "approved_at": "2026-11-21",
+ "approval_scope": "Design, decisions D1-D13 and items (a)-(g), the LoRA training setup and search space, the ticket split, and the generator package, as hashed in BATCH5_FREEZE_MANIFEST.json. This is NOT a label approval: training labels are approved later under D8 (sample of 60, accept only if 0 wrong, else full row-by-row review).",
+ "owner_statements": [
+  "I approve the LoRA proposal (rank 16, alpha 32, dropout 0.05, all attention and MLP projections, paged AdamW 8-bit, effective batch 16, search over learning rates 1e-4 and 2e-4 with 2 or 3 epochs) and the ticket split 102 URGENT and 66 each of HIGH, MEDIUM and LOW.",
+  "Earlier the same day: D1 Kaggle, D2 Qwen3-8B, D3 Q4_K_M, D4 no distilled arm (Batch 5B), D5 no guard, D6 different-family generator = ChatGPT, D7 r3, D8 sample of 60 with stop rule approved, D9 300 tickets, D10 15% seeded validation, D11 priority accuracy on all 120, D12 zero fewer urgent found, D13 one seed 20261121 for all steps; versions pinned at pilot start; no C-STEM."
+ ],
+ "recorded_by": "assistant (Claude Code), on the owner's instruction; no data generated and no model run"
+}

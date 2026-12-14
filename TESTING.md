@@ -187,7 +187,7 @@ first (about 300 tickets over four months), and remove it afterwards with
 ## 8. Privilege escalation — all of these must fail
 
 **Automated:** paste `supabase/tests/workflow_and_security.sql` into the SQL
-editor and run it. It impersonates the test accounts, runs 28 checks covering
+editor and run it. It impersonates the test accounts, runs 50 checks covering
 this section and the workflow rules, and rolls everything back. Every row must
 say PASS. The manual version:
 
@@ -223,7 +223,7 @@ ticket leaving category blank. The backend marks classification `FAILED` and
 routes to **Needs Review**. The ticket exists and the user sees no submission
 error. This is V-012 and remains a release gate.
 
-**With Ollama running and `deepseek-r1:8b` available:** the model predicts issue
+**With Ollama running and the configured model installed (`qwen3:8b` for the demo):** the model predicts issue
 type and priority. The backend derives department from the taxonomy and existing
 CampusFix exceptions. Successful decisions auto-route; vague, ambiguous,
 multiple-issue, and `Other` decisions go to **Needs Review**. The confidence

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import type { LatLngExpression } from 'leaflet'
@@ -14,7 +14,6 @@ import {
 } from '../lib/emergency'
 import {
   ACCEPTED_IMAGE_TYPES,
-  MAX_ATTACHMENT_BYTES,
   STATUS,
   UNSPECIFIED_FLOOR,
 } from '../lib/domain'
@@ -24,7 +23,9 @@ import { AUTO_BUILDING_MAX_DISTANCE_METERS, findNearestBuilding } from '../lib/b
 import type { Tables } from '../lib/database.types'
 
 const MAP_IMAGE = '/campus-map.png'
+const WERNER_HALL_FLOOR_1_IMAGE = '/werner-hall-floor-1.png'
 const WERNER_HALL_FLOOR_2_IMAGE = '/werner-hall-floor-2.png'
+const WERNER_HALL_FLOOR_3_IMAGE = '/werner-hall-floor-3.png'
 const RAYMOND_HALL_FLOOR_2_IMAGE = '/raymond-hall-floor-2.png'
 const CAMPUS_CENTER: LatLngExpression = [40.8339079, -74.2713297]
 
@@ -34,6 +35,37 @@ type FloorPlanRoomPin = {
   top: string
   areaType?: 'Classroom' | 'Office' | 'Lab'
 }
+
+// Reversible Werner Hall floor-1 enhancement. Pin coordinates are placed in
+// open corners or margins of each room so the evacuation-plan labels remain
+// readable while students can select the room directly.
+const WERNER_HALL_FLOOR_1_ROOMS: readonly FloorPlanRoomPin[] = [
+  { room: '109', areaType: 'Classroom', left: '5%', top: '28%' },
+  { room: '112', areaType: 'Classroom', left: '5%', top: '44%' },
+  { room: '123', left: '48%', top: '58%' },
+  { room: '124', left: '43%', top: '47%' },
+  { room: '125', left: '37%', top: '58%' },
+  { room: '126', left: '31%', top: '47%' },
+  { room: '127', left: '16%', top: '64%' },
+  { room: '128', left: '16%', top: '73%' },
+  { room: '121', left: '34%', top: '72%' },
+  { room: '122', left: '47%', top: '62%' },
+  { room: '129', areaType: 'Classroom', left: '78%', top: '66%' },
+  { room: '130', left: '25%', top: '86%' },
+  { room: '131', left: '32%', top: '90%' },
+  { room: '132', left: '39%', top: '86%' },
+]
+
+const WERNER_HALL_FLOOR_1_FACILITIES = [
+  { value: 'facility:werner-1-elevator-north', label: 'Elevator', fallbackAreaType: 'Elevator', left: '19%', top: '20%' },
+  { value: 'facility:werner-1-elevator-central', label: 'Elevator', fallbackAreaType: 'Elevator', left: '47%', top: '57%' },
+  { value: 'facility:werner-1-storage-upper', label: 'Storage Room', fallbackAreaType: 'Common Area', left: '18%', top: '45%' },
+  { value: 'facility:werner-1-storage-cafe', label: 'Café Storage', fallbackAreaType: 'Kitchen / Dining', left: '51%', top: '73%' },
+  { value: 'facility:werner-1-cafe', label: 'Café', fallbackAreaType: 'Kitchen / Dining', left: '50%', top: '64%' },
+  { value: 'facility:werner-1-vending', label: 'Vending Area', fallbackAreaType: 'Common Area', left: '55%', top: '46%' },
+  { value: 'facility:werner-1-mens-room', label: "Men's Room", fallbackAreaType: 'Restroom', left: '45%', top: '82%' },
+  { value: 'facility:werner-1-ladies-room', label: "Ladies' Room", fallbackAreaType: 'Restroom', left: '51%', top: '86%' },
+] as const
 
 // Reversible Werner Hall floor-plan enhancement. Pin coordinates are kept
 // beside each printed room label so the source evacuation-plan labels remain
@@ -70,6 +102,41 @@ const WERNER_HALL_FLOOR_2_FACILITIES = [
   { value: 'facility:elevator-south', label: 'Elevator', fallbackAreaType: 'Elevator', left: '45%', top: '67%' },
 ] as const
 
+// Reversible Werner Hall floor-3 enhancement. As with the other supplied
+// plans, these controls stay away from printed numbers and labels.
+const WERNER_HALL_FLOOR_3_ROOMS: readonly FloorPlanRoomPin[] = [
+  { room: '326', left: '6%', top: '37%' },
+  { room: '327', left: '31%', top: '30%' },
+  { room: '324', left: '6%', top: '55%' },
+  { room: '318', left: '29%', top: '56%' },
+  { room: '306', left: '70%', top: '42%' },
+  { room: '305', left: '88%', top: '42%' },
+  { room: '304', left: '94%', top: '65%' },
+  { room: '303', left: '94%', top: '83%' },
+  { room: '302', left: '70%', top: '85%' },
+  { room: '319', left: '16%', top: '67%' },
+  { room: '317', left: '16%', top: '74%' },
+  { room: '316', left: '16%', top: '81%' },
+  { room: '312', left: '28%', top: '77%' },
+  { room: '313', left: '39%', top: '76%' },
+  { room: '315', left: '23%', top: '87%' },
+  { room: '314', left: '31%', top: '87%' },
+  { room: '311', left: '39%', top: '87%' },
+]
+
+const WERNER_HALL_FLOOR_3_FACILITIES = [
+  { value: 'facility:werner-3-elevator-north', label: 'Elevator', fallbackAreaType: 'Elevator', left: '20%', top: '31%' },
+  { value: 'facility:werner-3-elevator-south', label: 'Elevator', fallbackAreaType: 'Elevator', left: '45%', top: '69%' },
+  { value: 'facility:werner-3-storage-north', label: 'Storage Room', fallbackAreaType: 'Common Area', left: '21%', top: '37%' },
+  { value: 'facility:werner-3-storage-center', label: 'Storage Room', fallbackAreaType: 'Common Area', left: '52%', top: '70%' },
+  { value: 'facility:werner-3-storage-east', label: 'Storage Room', fallbackAreaType: 'Common Area', left: '69%', top: '72%' },
+  { value: 'facility:werner-3-mens-room', label: "Men's Room", fallbackAreaType: 'Restroom', left: '45%', top: '82%' },
+  { value: 'facility:werner-3-ladies-room', label: "Ladies' Room", fallbackAreaType: 'Restroom', left: '50%', top: '82%' },
+  { value: 'facility:werner-3-pres-office', label: "President's Office", fallbackAreaType: 'Office', left: '60%', top: '47%' },
+  { value: 'facility:werner-3-pres-suite', label: "President's Suite", fallbackAreaType: 'Office', left: '52%', top: '47%' },
+  { value: 'facility:werner-3-pres-conference', label: "President's Conference Room", fallbackAreaType: 'Office', left: '44%', top: '47%' },
+] as const
+
 // Reversible Raymond Hall floor-2 enhancement. Pins sit beside the printed
 // labels in the supplied evacuation plan, preserving the original room text.
 const RAYMOND_HALL_FLOOR_2_ROOMS: readonly FloorPlanRoomPin[] = [
@@ -103,7 +170,13 @@ const FLOOR_PLAN_AUTOMATIC_AREAS = [
 ] as const
 
 function areaTypeOverrideFor(value: string) {
-  return [...WERNER_HALL_FLOOR_2_FACILITIES, ...RAYMOND_HALL_FLOOR_2_FACILITIES, ...FLOOR_PLAN_AUTOMATIC_AREAS]
+  return [
+    ...WERNER_HALL_FLOOR_1_FACILITIES,
+    ...WERNER_HALL_FLOOR_2_FACILITIES,
+    ...WERNER_HALL_FLOOR_3_FACILITIES,
+    ...RAYMOND_HALL_FLOOR_2_FACILITIES,
+    ...FLOOR_PLAN_AUTOMATIC_AREAS,
+  ]
     .find((facility) => facility.value === value)
 }
 
@@ -148,6 +221,72 @@ function WernerHallSecondFloorPlan({
             aria-label={`Select ${label}`}
             aria-pressed={areaTypeId === value}
           >
+            <span aria-hidden="true">◆</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function WernerHallFirstFloorPlan({
+  roomNumber,
+  areaTypeId,
+  onSelectRoom,
+  onSelectFacility,
+}: {
+  roomNumber: string
+  areaTypeId: string
+  onSelectRoom: (room: string, areaType?: string) => void
+  onSelectFacility: (value: string) => void
+}) {
+  return (
+    <section className="werner-floor-plan" aria-labelledby="werner-floor-1-plan-heading">
+      <div className="werner-floor-plan-heading">
+        <div><strong id="werner-floor-1-plan-heading">Werner Hall · Floor 1</strong><span>Select a room or facility pin to fill the location fields.</span></div>
+      </div>
+      <div className="werner-floor-plan-canvas">
+        <img src={WERNER_HALL_FLOOR_1_IMAGE} alt="Werner Hall first-floor plan" />
+        {WERNER_HALL_FLOOR_1_ROOMS.map(({ room, areaType, left, top }) => (
+          <button key={room} type="button" className={`werner-room-pin ${roomNumber === room ? 'selected' : ''}`} style={{ left, top }} onClick={() => onSelectRoom(room, areaType)} aria-label={`Select room ${room}`} aria-pressed={roomNumber === room}>
+            <span aria-hidden="true">+</span>
+          </button>
+        ))}
+        {WERNER_HALL_FLOOR_1_FACILITIES.map(({ value, label, left, top }) => (
+          <button key={value} type="button" className={`werner-room-pin werner-facility-pin ${areaTypeId === value ? 'selected' : ''}`} style={{ left, top }} onClick={() => onSelectFacility(value)} aria-label={`Select ${label}`} aria-pressed={areaTypeId === value}>
+            <span aria-hidden="true">◆</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function WernerHallThirdFloorPlan({
+  roomNumber,
+  areaTypeId,
+  onSelectRoom,
+  onSelectFacility,
+}: {
+  roomNumber: string
+  areaTypeId: string
+  onSelectRoom: (room: string, areaType?: string) => void
+  onSelectFacility: (value: string) => void
+}) {
+  return (
+    <section className="werner-floor-plan" aria-labelledby="werner-floor-3-plan-heading">
+      <div className="werner-floor-plan-heading">
+        <div><strong id="werner-floor-3-plan-heading">Werner Hall · Floor 3</strong><span>Select a room or facility pin to fill the location fields.</span></div>
+      </div>
+      <div className="werner-floor-plan-canvas">
+        <img src={WERNER_HALL_FLOOR_3_IMAGE} alt="Werner Hall third-floor plan" />
+        {WERNER_HALL_FLOOR_3_ROOMS.map(({ room, areaType, left, top }) => (
+          <button key={room} type="button" className={`werner-room-pin ${roomNumber === room ? 'selected' : ''}`} style={{ left, top }} onClick={() => onSelectRoom(room, areaType)} aria-label={`Select room ${room}`} aria-pressed={roomNumber === room}>
+            <span aria-hidden="true">+</span>
+          </button>
+        ))}
+        {WERNER_HALL_FLOOR_3_FACILITIES.map(({ value, label, left, top }) => (
+          <button key={value} type="button" className={`werner-room-pin werner-facility-pin ${areaTypeId === value ? 'selected' : ''}`} style={{ left, top }} onClick={() => onSelectFacility(value)} aria-label={`Select ${label}`} aria-pressed={areaTypeId === value}>
             <span aria-hidden="true">◆</span>
           </button>
         ))}
@@ -241,7 +380,9 @@ function StudentMapPicker({
   const [showCampusMap, setShowCampusMap] = useState(false)
   const placedBuildings = buildings.filter((building) => building.map_x != null && building.map_y != null)
   const selectedBuilding = buildings.find((building) => String(building.building_id) === buildingId)
+  const useWernerFirstFloorPlan = selectedBuilding?.name === 'Werner Hall' && floorNumber === '1'
   const useWernerSecondFloorPlan = selectedBuilding?.name === 'Werner Hall' && floorNumber === '2'
+  const useWernerThirdFloorPlan = selectedBuilding?.name === 'Werner Hall' && floorNumber === '3'
   const useRaymondSecondFloorPlan = selectedBuilding?.name === 'Raymond Hall' && floorNumber === '2'
 
   function requestLocation() {
@@ -296,8 +437,22 @@ function StudentMapPicker({
           <div className="actions"><button type="button" className="sm" onClick={() => { setDetectedBuilding(null); setShowCampusMap(false) }}>Keep {detectedBuilding.name}</button><button type="button" className="sm" onClick={() => { onChooseAnother(); setDetectedBuilding(null); setShowCampusMap(true) }}>Choose another</button></div>
         </div>
       )}
-      {useWernerSecondFloorPlan ? (
+      {useWernerFirstFloorPlan ? (
+        <WernerHallFirstFloorPlan
+          roomNumber={roomNumber}
+          areaTypeId={areaTypeId}
+          onSelectRoom={onSelectRoom}
+          onSelectFacility={onSelectFacility}
+        />
+      ) : useWernerSecondFloorPlan ? (
         <WernerHallSecondFloorPlan
+          roomNumber={roomNumber}
+          areaTypeId={areaTypeId}
+          onSelectRoom={onSelectRoom}
+          onSelectFacility={onSelectFacility}
+        />
+      ) : useWernerThirdFloorPlan ? (
+        <WernerHallThirdFloorPlan
           roomNumber={roomNumber}
           areaTypeId={areaTypeId}
           onSelectRoom={onSelectRoom}
@@ -371,6 +526,9 @@ export default function SubmitTicketPage() {
   const [areaTypeId, setAreaTypeId] = useState<string>('')
   const [roomNumber, setRoomNumber] = useState('')
   const [file, setFile] = useState<File | null>(null)
+  const [cameraOpen, setCameraOpen] = useState(false)
+  const [cameraStream, setCameraStream] = useState<MediaStream | null>(null)
+  const cameraVideoRef = useRef<HTMLVideoElement>(null)
 
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -412,6 +570,16 @@ export default function SubmitTicketPage() {
 
   const issueComplete = title.trim().length > 0 && description.trim().length > 0
   const locationComplete = Boolean(buildingId || areaTypeId || roomNumber.trim()) && roomIsInRange
+
+  useEffect(() => {
+    if (!cameraOpen || !cameraStream || !cameraVideoRef.current) return
+    cameraVideoRef.current.srcObject = cameraStream
+    void cameraVideoRef.current.play()
+  }, [cameraOpen, cameraStream])
+
+  useEffect(() => () => {
+    cameraStream?.getTracks().forEach((track) => track.stop())
+  }, [cameraStream])
 
   function chooseBuilding(id: string) {
     setBuildingId(id)
@@ -476,6 +644,58 @@ export default function SubmitTicketPage() {
       return setFile(null)
     }
     setFile(f)
+  }
+
+  async function openCamera() {
+    setError(null)
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError(new Error('This browser does not support camera capture. Choose a photo from your device instead.'))
+      return
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' } },
+      })
+      setCameraStream(stream)
+      setCameraOpen(true)
+    } catch {
+      setError(new Error('We could not access your camera. Check your browser permission, or choose a photo from your device.'))
+    }
+  }
+
+  function closeCamera() {
+    cameraStream?.getTracks().forEach((track) => track.stop())
+    setCameraStream(null)
+    setCameraOpen(false)
+  }
+
+  function captureCameraPhoto() {
+    const video = cameraVideoRef.current
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      setError(new Error('Your camera is still starting. Try again in a moment.'))
+      return
+    }
+
+    const canvas = document.createElement('canvas')
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+    canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height)
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        setError(new Error('We could not capture that photo. Please try again.'))
+        return
+      }
+      const cameraPhoto = new File([blob], `campusfix-photo-${Date.now()}.jpg`, { type: 'image/jpeg' })
+      const problem = validateImage(cameraPhoto)
+      if (problem) {
+        setError(new Error(problem))
+        return
+      }
+      setFile(cameraPhoto)
+      closeCamera()
+    }, 'image/jpeg', 0.9)
   }
 
   async function reallySubmit() {
@@ -637,6 +857,29 @@ export default function SubmitTicketPage() {
         {step === 1 && <>
         <div className="form-section-heading"><span className="section-number">01</span><div><h2>Tell us what happened</h2><p>The more detail you include, the faster we can help.</p></div></div>
         <div className="field">
+          <label>Photo (optional)</label>
+          <div className="photo-input-options">
+            <label className="photo-input-option">
+              <span>Choose a photo</span>
+              <input type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} onChange={onPickFile} />
+            </label>
+            <button type="button" className="photo-input-option" onClick={openCamera}>Use camera</button>
+          </div>
+          <div className="hint">
+            Add a photo now, or continue without one. Use camera opens an in-app camera preview when supported.
+            {file && ` Selected: ${file.name} (${formatBytes(file.size)})`}
+          </div>
+        </div>
+        {cameraOpen && (
+          <Modal title="Take a photo" onClose={closeCamera}>
+            <div className="camera-capture">
+              <video ref={cameraVideoRef} autoPlay playsInline muted aria-label="Live camera preview" />
+              <p>Center the issue in view, then capture the photo.</p>
+              <div className="actions"><button type="button" onClick={closeCamera}>Cancel</button><button type="button" className="primary" onClick={captureCameraPhoto}>Capture photo</button></div>
+            </div>
+          </Modal>
+        )}
+        <div className="field">
           <label htmlFor="title">What's the problem?</label>
           <input
             id="title"
@@ -792,20 +1035,6 @@ export default function SubmitTicketPage() {
                 </option>
               ))}
             </select>
-          </div>
-        </div>
-
-        <div className="field">
-          <label htmlFor="photo">Photo (optional)</label>
-          <input
-            id="photo"
-            type="file"
-            accept={ACCEPTED_IMAGE_TYPES.join(',')}
-            onChange={onPickFile}
-          />
-          <div className="hint">
-            JPEG, PNG, WebP, GIF, or HEIC. Up to {formatBytes(MAX_ATTACHMENT_BYTES)}.
-            {file && ` Selected: ${file.name} (${formatBytes(file.size)})`}
           </div>
         </div>
 

@@ -45,6 +45,10 @@ GitHub repository unless Samuel approves it first.
   darker Caldwell-maroon button and solid white text.
 - Three-step ticket submission flow that prevents advancing until required
   earlier-step information is complete.
+- Optional evidence appears at the beginning of Step 1. Users can choose an
+  existing image or open an in-app camera preview, then capture a photo before
+  describing the issue. The browser controls camera permission and the photo
+  remains optional.
 - Guided ticket-location fields now reveal in a deliberate order: Building,
   Floor, Room number, then Area type. Later fields are blurred and disabled
   until the preceding selection is made. Numeric floors constrain room entries
@@ -65,6 +69,10 @@ GitHub repository unless Samuel approves it first.
   Pin selection fills the Room number field. This is isolated in the
   `WernerHallSecondFloorPlan` component, the `WERNER_HALL_FLOOR_2_*` constants,
   the `werner-floor-plan` CSS block, and `public/werner-hall-floor-2.png`.
+- Reversible Werner Hall Floor 1 and Floor 3 room pickers: selecting either
+  floor now swaps the live map for its supplied evacuation plan. Room pins
+  fill the room number, while facility pins set `N/A` and their matching area
+  type. Pin coordinates deliberately keep the printed plan labels readable.
 - Werner Hall Floor 2 facility pins: Men’s Room, Ladies’ Room, Storage Room,
   and Elevator pins set Room Number to `N/A` and show their specific Area Type.
   Regular room pins continue to fill only Room Number and never alter Area Type.

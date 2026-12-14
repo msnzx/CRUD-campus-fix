@@ -452,6 +452,13 @@ input[type='checkbox'], input[type='radio'] { width: auto; accent-color: var(--a
 textarea { resize: vertical; min-height: 110px; }
 
 .field { margin-bottom: 1rem; }
+.photo-input-options { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .45rem; }
+.photo-input-option { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 2.55rem; padding: 0 .9rem; overflow: hidden; border: 1px solid rgba(200,16,46,.25); border-radius: .65rem; color: #8f0a25; background: var(--surface); box-shadow: 0 3px 9px rgba(48,20,29,.06); cursor: pointer; font-size: .82rem; font-weight: 750; }
+.photo-input-option:hover { color: #fff; background: #c8102e; }
+.photo-input-option input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.camera-capture video { display: block; width: min(100%, 32rem); margin: 0 auto; border-radius: .75rem; background: #161116; aspect-ratio: 4 / 3; object-fit: cover; }
+.camera-capture p { margin: .8rem 0; color: var(--text-dim); font-size: .86rem; }
+.camera-capture .actions { display: flex; justify-content: flex-end; gap: .65rem; }
 .hint { font-size: 0.8rem; color: var(--text-dim); margin-top: 0.25rem; }
 
 /* Guided location flow: Building → Floor → Room → Area type. */

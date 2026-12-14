@@ -6,14 +6,17 @@ calls Ollama over loopback, and saves the classification. The worker checks
 every seven seconds and considers tickets after five seconds, so normal routing
 starts within seconds plus model inference time.
 
-There is no inbound network path: no Cloudflare tunnel, public backend URL,
-CORS policy, or `VITE_API_URL`. Keep the Supabase service-role key only in
+There is no inbound network path: no public backend URL, CORS policy, or `VITE_API_URL`. Keep the Supabase service-role key only in
 `backend/.env`; it bypasses RLS and must never be copied into the frontend.
 The backend must be running for automatic routing, so keep this machine awake
 and connected to the internet. Run exactly one backend worker to avoid duplicate
 model work.
 
 ## Start and stop for a demo
+
+The demo uses Qwen3 8B. Run `ollama pull qwen3:8b` once and set
+`OLLAMA_MODEL=qwen3:8b` in `backend/.env`. Without that setting, the worker uses
+the code default, `deepseek-r1:8b`.
 
 From the repository root in PowerShell, start both Ollama and the backend worker:
 

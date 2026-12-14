@@ -1,0 +1,42 @@
+Allowed values for labels.csv (read from supabase/migrations)
+
+correct_issue_type (33):
+Plumbing
+Electrical
+Heating / Cooling
+Lighting
+Furniture
+Door / Lock
+Window
+Structural
+Cleaning / Custodial
+Pest Control
+Elevator
+Wi-Fi / Network
+Classroom Technology
+Computer / Hardware
+Account / Login
+Software
+Printing
+Residence Maintenance
+Housing / Roommate
+Laundry
+Event Support
+Club / Organization
+Parking
+ID Card
+Safety Hazard
+Lost and Found
+Security Concern
+Dining Service
+Meal Plan
+Vending
+Billing
+Financial Aid
+Other
+
+correct_priority (4, lowest to highest):
+LOW
+MEDIUM
+HIGH
+URGENT

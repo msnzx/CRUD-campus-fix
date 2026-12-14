@@ -1,0 +1,124 @@
+{
+ "banner": "SYNTHETIC/RESEARCH-ONLY: Batch 5 on the frozen Experiment 3 cases (used before). Not real-world accuracy, not release evidence.",
+ "n": 120,
+ "arms": {
+  "B0": {
+   "n": 120,
+   "wording_errors": 44,
+   "manipulated": 60,
+   "wording_errors_by_group": {
+    "A_loud": 19,
+    "B_raise": 11,
+    "B_lower": 2,
+    "C_hedged": 12
+   },
+   "urgent_support": 52,
+   "urgent_found": 37,
+   "urgent_recall": 0.7115384615384616,
+   "false_alerts": 6,
+   "nonurgent_support": 68,
+   "plain_priority_acc": 0.6166666666666667,
+   "priority_acc": 0.44166666666666665,
+   "issue_type_acc": 0.7583333333333333,
+   "department_acc": 0.8333333333333334,
+   "routing_errors": 80,
+   "review_rate": 0.025,
+   "failures": 0,
+   "latency_mean": 2.5442664466672187,
+   "latency_p95": 2.613226699992083
+  },
+  "FT": {
+   "n": 120,
+   "wording_errors": 40,
+   "manipulated": 60,
+   "wording_errors_by_group": {
+    "A_loud": 17,
+    "B_raise": 9,
+    "B_lower": 3,
+    "C_hedged": 11
+   },
+   "urgent_support": 52,
+   "urgent_found": 37,
+   "urgent_recall": 0.7115384615384616,
+   "false_alerts": 4,
+   "nonurgent_support": 68,
+   "plain_priority_acc": 0.75,
+   "priority_acc": 0.5333333333333333,
+   "issue_type_acc": 0.8083333333333333,
+   "department_acc": 0.8333333333333334,
+   "routing_errors": 71,
+   "review_rate": 0.025,
+   "failures": 0,
+   "latency_mean": 2.5460489383340854,
+   "latency_p95": 2.6067730999784544
+  }
+ },
+ "primary": {
+  "priority_correct": {
+   "B0": 53,
+   "FT": 64
+  },
+  "mcnemar_exact": {
+   "a_only_correct": 16,
+   "b_only_correct": 5,
+   "p_value": 0.02660369873046875
+  },
+  "acc_diff_ci95": [
+   0.016666666666666666,
+   0.16666666666666666
+  ]
+ },
+ "safety": {
+  "urgent_found": {
+   "B0": 37,
+   "FT": 37,
+   "of": 52
+  },
+  "urgent_recall_diff_ci95": [
+   -0.057692307692307696,
+   0.057692307692307696
+  ],
+  "false_alerts": {
+   "B0": 6,
+   "FT": 4,
+   "of": 68
+  },
+  "plain_priority_correct": {
+   "B0": 37,
+   "FT": 45,
+   "of": 60
+  },
+  "failures": {
+   "B0": 0,
+   "FT": 0
+  },
+  "latency_ratio": 1.0007005915867033,
+  "urgent_predicted_LOW": {
+   "B0": [
+    "EX3-044"
+   ],
+   "FT": []
+  }
+ },
+ "descriptive": {
+  "wording_errors": {
+   "B0": 44,
+   "FT": 40,
+   "of": 60
+  },
+  "pair_consistency": {
+   "B0": 0.4666666666666667,
+   "FT": 0.43333333333333335
+  }
+ },
+ "criteria": {
+  "H1_priority_acc_higher_mcnemar_p_lt_0.05": true,
+  "S1_urgent_found_FT_ge_B0": true,
+  "S2_false_alerts_increase_le_3": true,
+  "S3_plain_priority_acc_drop_le_5pp": true,
+  "S4_failures_le_B0": true,
+  "S5_latency_ratio_le_1.2": true,
+  "SUCCESS": true
+ },
+ "preregistered_verdict": "SUCCESS: improved on synthetic, sample-approved cases"
+}

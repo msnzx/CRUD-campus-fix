@@ -1,0 +1,18 @@
+{
+ "package": "Batch 5 generator package (ChatGPT)",
+ "created": "2026-11-21",
+ "status": "prepared; nothing generated, nothing frozen",
+ "files_given_to_generator": {
+  "RUBRIC.md": "7b81efa7c4b7d2a84ee72d509aff05e30ee409014d170afa3a644f8606933455",
+  "ISSUE_TYPES.md": "04503690470941c7b9c8c7cfddd708468961c8b2d1e44b9b1e08f75d3533c1d4",
+  "OUTPUT_FORMAT.md": "dc0f1bc3d2d051fc1069e0d0206ae84d8b1b8b42fc95ed95def96fef01ab56ae",
+  "PROMPT_TO_PASTE.md (pasted, text below its line)": "92015f39e316ca74e2e3f7a4a14faf5a97f4aca070b9510f3d2b3d5f513a6e4d"
+ },
+ "derivation": {
+  "RUBRIC.md": "Standalone r3 text written from the exp3 authoring package's RUBRIC.md (r2) + RUBRIC_r3_ADDENDUM.md: r3 rules replace r2 I-1/I-2/I-3; r2 'changes from v2' restated as rules L-1 and O-1. Removed: every Experiment 2 reference and case ID, the label-count table, the prompt/arm notes, the audit-file reference, the source URL table (summarised in one sentence), and the review-case rules (NEEDS_REVIEW is excluded from Batch 5, D9). No priority rule was added or changed.",
+  "ISSUE_TYPES.md": "Copy of the authoring package's ISSUE_TYPES.md with 'this test' wording removed, the action field removed (always AUTO_ROUTE in Batch 5), and the residence-lockout department exception from the rubric added.",
+  "OUTPUT_FORMAT.md, PROMPT_TO_PASTE.md": "New."
+ },
+ "isolation_scan": "grep over all four files for experiment/case/test-set/benchmark/holdout/guard/EX-ids/model names/URLs/emails: no references to any evaluation data (only generic English 'case' and 'boundary cases').",
+ "split": "102 URGENT / 66 HIGH / 66 MEDIUM / 66 LOW = 300 (17/11/11/11 per batch of 50); 102 is the smallest URGENT count >= 100 that leaves an even split of the rest"
+}

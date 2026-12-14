@@ -1,0 +1,11 @@
+{
+ "config": "lr0.0001_ep3",
+ "lr": 0.0001,
+ "epochs": 3,
+ "train_seconds": 1660.7,
+ "priority_acc": 0.9777777777777777,
+ "urgent_recall": 1.0,
+ "issue_type_acc": 0.9333333333333333,
+ "parse_failures": 0,
+ "adapter_sha256": "15aa28e32ee40aa831bcbc2e413a5c6893e122e54fe4f012ef2d6c866638e8c6"
+}

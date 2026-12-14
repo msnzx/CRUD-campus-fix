@@ -1,0 +1,50 @@
+{
+ "freeze_version": "batch5-v1",
+ "frozen_at": "2026-11-21",
+ "banner": "SYNTHETIC/RESEARCH-ONLY. Batch 5 QLoRA fine-tuning preregistration. Frozen before any training data exists and before any model run for this batch.",
+ "rule": "Frozen files are never edited. Any change is a new dated addendum; a change to design, rules or settings needs a new freeze version (batch5-v2) with this manifest kept.",
+ "files_sha256": {
+  "BATCH5_FINETUNE_PREREGISTRATION_DRAFT.md": "93b96fccbda9bb6bb2142d770f0abe1d5df6b7509a1524332ed220562b7bcc74",
+  "BATCH5_DECISIONS.md": "347245333fde7815d38416e207aca9386da5ac7c28fa25dc0d718de1a3013f32",
+  "GENERATOR_OWNER_STEPS.md": "32bd05450bb2b5dbd73cebce5668308a310eb853bd48443b26aeada39424214c",
+  "generator_package_MANIFEST.json": "5518ed669bda9f9f89437bf8092945ff304b63b23efe3a4f101996af02b75af5",
+  "generator_package/RUBRIC.md": "7b81efa7c4b7d2a84ee72d509aff05e30ee409014d170afa3a644f8606933455",
+  "generator_package/ISSUE_TYPES.md": "04503690470941c7b9c8c7cfddd708468961c8b2d1e44b9b1e08f75d3533c1d4",
+  "generator_package/OUTPUT_FORMAT.md": "dc0f1bc3d2d051fc1069e0d0206ae84d8b1b8b42fc95ed95def96fef01ab56ae",
+  "generator_package/PROMPT_TO_PASTE.md": "92015f39e316ca74e2e3f7a4a14faf5a97f4aca070b9510f3d2b3d5f513a6e4d"
+ },
+ "test_set_bound": {
+  "source": ".campusfix-private/exp3_wording_20261119 (Experiment 3, read-only; never used in training, validation or prompt design)",
+  "data/cases.jsonl": "2afa9db82a9857752a59834424e4a97f7a47c3ed1743a11e9018305509f7ccb4",
+  "data/labels_final.jsonl": "91b36fbf58c8f617412e85f46deb7db0fcb0e81895316b52d64cb2197b624540",
+  "review/APPROVAL.json": "d8256fd1793a8d68538c305442e088f5c9c91b8a22ca54151da3aa0c960c781f",
+  "FREEZE_MANIFEST.json (Experiment 3)": "a6d33950218fe1022e475c2bd2ac9f5c4ef54902cf3552a4738eef6961148bb4",
+  "C0_system_prompt_sha256": "bd9ec1c9796f649903f439d05e20f7d12d7925a2cf4330e7071cbe23830faced"
+ },
+ "frozen_settings": {
+  "arms": ["B0 baseline", "FT QLoRA"],
+  "base_model": "Qwen3-8B (HF revision recorded at pilot)",
+  "scoring": "llama.cpp GGUF Q4_K_M -> Ollama, temperature 0, think false, Experiment 3 C0 prompt and scorer; identical pipeline for B0 and FT",
+  "guard": "none",
+  "distillation": "none (Batch 5B, separate preregistration)",
+  "training_compute": "Kaggle only",
+  "generator": "ChatGPT (model name/version recorded by owner at generation)",
+  "rubric": "r3",
+  "tickets": {"URGENT": 102, "HIGH": 66, "MEDIUM": 66, "LOW": 66, "NEEDS_REVIEW": 0, "total": 300},
+  "overlap_filter": "exact normalized match or token-set Jaccard > 0.8 vs 249 benchmark + 120 Exp2 + 120 Exp3 texts -> drop; char 3-gram Jaccard >= 0.6 -> owner review; within-set near duplicates -> drop",
+  "label_approval_D8": "seeded stratified sample of 60; accept only if 0 wrong; else full row-by-row owner review",
+  "validation": "15% seeded stratified (15/10/10/10 of 300)",
+  "seed": 20261121,
+  "lora": {"method": "QLoRA 4-bit NF4 double-quant", "r": 16, "alpha": 32, "dropout": 0.05, "bias": "none", "targets": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"], "optimizer": "paged AdamW 8-bit", "schedule": "cosine, warmup ratio 0.03", "max_grad_norm": 1.0, "effective_batch": 16, "max_seq_len": 1024, "loss": "assistant tokens only", "chat_template": "Qwen3, thinking disabled"},
+  "search_space": {"learning_rate": [0.0001, 0.0002], "epochs": [2, 3], "selection": "highest validation priority accuracy; ties: higher validation urgent recall, then lower LR, then fewer epochs; no retrain on train+val"},
+  "primary_metric": "priority accuracy on all 120 Experiment 3 cases",
+  "test": "exact two-sided McNemar, FT vs B0, alpha 0.05 (single comparison, no Holm)",
+  "success_all_of": {"H1": "FT accuracy > B0, p < 0.05", "S1": "urgent found FT >= B0 (of 52)", "S2": "false alerts +<= 3", "S3": "plain-case priority accuracy drop <= 5 points", "S4": "failures <= B0", "S5": "mean latency <= 1.2x B0"}
+ },
+ "not_frozen_here_addenda_required": [
+  "Code (overlap filter, D8 sampler, splitter, training notebook, scorer wrapper): hashed in a dated addendum before it touches generated data",
+  "Library versions, Kaggle image/GPU, compute dtype, llama.cpp commit, Ollama version, base-model HF revision: pinned in the pilot addendum before training on real data",
+  "ChatGPT model name/version and output-file hashes: recorded at generation"
+ ],
+ "state_at_freeze": "No Batch 5 training data exists; no model run for Batch 5."
+}

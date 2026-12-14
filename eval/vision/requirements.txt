@@ -1,0 +1,6 @@
+anthropic==2.15.0
+Pillow==13.0.0
+# Only imported by photo_to_ticket.py so it can reuse backend/app/classify.py unchanged.
+# No database connection is made: a read-only seed-data stand-in replaces the client.
+supabase==2.34.1
+pydantic-settings==2.16.3

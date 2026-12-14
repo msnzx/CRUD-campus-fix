@@ -1,0 +1,27 @@
+{
+ "data_manifest": {
+  "freeze": "batch5-v1",
+  "c0_system_sha256": "bd9ec1c9796f649903f439d05e20f7d12d7925a2cf4330e7071cbe23830faced",
+  "files": {
+   "train_chat.jsonl": "5ac3090c1a292f2f62fab6a72bcd5b9069c2a2041c9ad9f47071fa4aae254d36",
+   "validation_chat.jsonl": "658b0b7953f54ac251b0320eae12d458d15b8933729abecf26189deeecee5a68"
+  },
+  "counts": {
+   "train": 255,
+   "validation": 45
+  }
+ },
+ "prompt_tail_repr": "\"n isn't connecting, and I can hear people outside but can't get out.<|im_end|>\\n<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n\"",
+ "supervised_text": "{\"issue_type\":\"Elevator\",\"priority\":\"URGENT\"}<|im_end|>",
+ "mask_ok": true,
+ "thinking_block_in_prompt": true,
+ "max_tokens": 466,
+ "fits_1024": true,
+ "pilot_steps": 10,
+ "seconds_for_pilot_steps": 342.0,
+ "seconds_per_optimizer_step": 34.2,
+ "steps_per_epoch": 16,
+ "peak_gpu_mem_gb": 8.74,
+ "note": "Pilot weights discarded. Use only to pin versions and estimate GPU time.",
+ "estimated_grid_hours": 1.52
+}

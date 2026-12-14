@@ -86,7 +86,7 @@ Write access is narrower than read access. A student may insert a ticket and upd
 4. Ticket is inserted with `status = NEW` and `ai_routing_status = PENDING`.
 5. The insert succeeds and the user receives confirmation. **This is the commit point.** Nothing after this step may cause the ticket to be lost.
 6. Classification is requested from FastAPI asynchronously.
-7. Local DeepSeek-R1 8B through Ollama predicts issue type and priority. FastAPI derives department from the taxonomy, applies the existing CampusFix exceptions, and writes the suggestions.
+7. A local model through Ollama (Qwen3 8B for the demo; `deepseek-r1:8b` is the code default) predicts issue type and priority. FastAPI derives department from the taxonomy, applies the existing CampusFix exceptions, and writes the suggestions.
 8. Successful decisions use confidence `1.0` and review decisions `0.0` as compatibility flags, not calibrated probabilities:
    - successful decision with a valid department → `ai_routing_status = AUTO_ROUTED`, status becomes `ASSIGNED`
    - ambiguous, vague, multiple-issue, or `Other` decision → `ai_routing_status = NEEDS_REVIEW`, status becomes `NEEDS_REVIEW`

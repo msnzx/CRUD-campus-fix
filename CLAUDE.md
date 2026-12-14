@@ -117,7 +117,7 @@ Tested directly against the database with simulated JWTs, not through the UI:
 | Anonymous (`anon`) reads tickets | permission denied |
 | `get_advisors(security)` | only the expected "callable SECURITY DEFINER" findings for the workflow RPCs, plus leaked-password protection (a dashboard toggle) |
 
-These, plus the workflow rules below, are automated in `supabase/tests/workflow_and_security.sql` (28 checks, runs in a transaction and rolls back). Re-run it after any migration that touches policies, grants, or triggers; every row must say PASS.
+These, plus the workflow rules below, are automated in `supabase/tests/workflow_and_security.sql` (50 checks, runs in a transaction and rolls back). Re-run it after any migration that touches policies, grants, or triggers; every row must say PASS.
 
 ## Workflow Enforcement
 

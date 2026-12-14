@@ -4,6 +4,10 @@ Frozen on 2026-10-25 by the commit introducing this document. Its Git commit and
 `evaluation/artifacts.sha256.json` identify the baseline implementation and
 recorded benchmark. The preceding deployment baseline is commit `4cac79a`.
 
+> **Demo model:** the December 2026 demo runs `qwen3:8b`, set in `backend/.env`.
+> This page records the frozen baseline, where DeepSeek-R1 8B was selected and is
+> still the code default. The frozen results are unchanged.
+
 ## Architecture
 
 - FastAPI calls local Ollama **DeepSeek-R1 8B** to predict issue type and priority.
@@ -41,7 +45,7 @@ is cached per process; restart after taxonomy changes. The compatibility
 confidence value 1.0/0.0 is a route/review flag, not a calibrated probability.
 
 The Netlify frontend never connects to FastAPI. The local backend polls hosted
-Supabase for pending tickets and calls Ollama on loopback; no tunnel, CORS, or
+Supabase for pending tickets and calls Ollama on loopback; no CORS or
 frontend API URL is used. See [the local AI worker guide](LOCAL_AI_WORKER.md).
 Secrets stay in private local configuration, never in Git or frontend
 environment variables.
@@ -99,8 +103,8 @@ priority accuracy is 64.5%; review and staff judgment remain necessary. Model
 outputs and polished wording can be wrong despite prompt constraints. The
 confidence flag does not quantify uncertainty. Recorded DeepSeek inference averaged
 about 19.37 seconds in the saved run; cold starts/enrichment may take longer.
-Cloudflare can drop a response, and the browser trigger is best effort rather
-than a durable queue. Inspect persisted ticket state/backend logs before retrying.
+Routing only runs while the local worker is running; pending tickets wait in
+Supabase until it is. Inspect persisted ticket state/backend logs before retrying.
 
 Historical model tags were recorded, but immutable weights, Ollama version, and
 hardware were not; new inference cannot be promised bit-identical. Frozen metrics
